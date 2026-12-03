@@ -29,12 +29,30 @@ def main():
 
     for country in countries:
 
+        name = country["names"]["common"]
         code = country["codes"]["alpha_3"]
+        region = country["region"]
+        area = country["area"]["kilometers"]
+
         capitals = country.get("capitals") or []
 
         if not code or not capitals:
             continue
 
+        coordinates = capitals[0].get("coordinates") or {}
+
+        latitude = coordinates.get("lat")
+        longitude = coordinates.get("lng")
+
+        if latitude is None or longitude is None:
+            continue
+
+        if not region or not area or area <= 0:
+            continue
+
+        capital = capitals[0]["name"]
+
+        print(name, code, region, area, capital, latitude, longitude)
 
 
 if __name__ == "__main__":
