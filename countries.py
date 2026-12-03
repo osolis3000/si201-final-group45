@@ -54,6 +54,13 @@ def main():
 
         print(name, code, region, area, capital, latitude, longitude)
 
+def create_tables():
+    conn = sqlite3.connect("project.sqlite")
+    cur = conn.cursor()
+
+    cur.execute("PRAGMA foreign_keys = ON")
+
+
 
 if __name__ == "__main__":
     main()
