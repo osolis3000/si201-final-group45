@@ -25,8 +25,9 @@ def get_countries():
 
 
 def main():
-    countries = get_countries()
+    create_tables()
 
+    countries = get_countries()
     for country in countries:
 
         name = country["names"]["common"]
