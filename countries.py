@@ -23,6 +23,36 @@ def get_countries():
 
     return data["data"]["objects"]
 
+def create_tables():
+    conn = sqlite3.connect("project.sqlite")
+    cur = conn.cursor()
+
+    cur.execute("PRAGMA foreign_keys = ON")
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS Regions (
+            region_id INTEGER PRIMARY KEY,
+            region_name TEXT UNIQUE NOT NULL
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS Countries (
+            country_id INTEGER PRIMARY KEY,
+            country_name TEXT UNIQUE NOT NULL,
+            country_code TEXT UNIQUE NOT NULL,
+            region_id INTEGER NOT NULL,
+            area REAL,
+            capital TEXT,
+            latitude REAL,
+            longitude REAL,
+            FOREIGN KEY (region_id)
+                REFERENCES Regions(region_id)
+        )
+    """)
+
+    conn.commit()
+    conn.close()
 
 def main():
     create_tables()
@@ -54,37 +84,6 @@ def main():
         capital = capitals[0]["name"]
 
         print(name, code, region, area, capital, latitude, longitude)
-
-def create_tables():
-    conn = sqlite3.connect("project.sqlite")
-    cur = conn.cursor()
-
-    cur.execute("PRAGMA foreign_keys = ON")
-
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS Regions (
-            region_id INTEGER PRIMARY KEY,
-            region_name TEXT UNIQUE NOT NULL
-        )
-    """)
-
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS Countries (
-            country_id INTEGER PRIMARY KEY,
-            country_name TEXT UNIQUE NOT NULL,
-            country_code TEXT UNIQUE NOT NULL,
-            region_id INTEGER NOT NULL,
-            area REAL,
-            capital TEXT,
-            latitude REAL,
-            longitude REAL,
-            FOREIGN KEY (region_id)
-                REFERENCES Regions(region_id)
-        )
-    """)
-
-    conn.commit()
-    conn.close()
 
 if __name__ == "__main__":
     main()
