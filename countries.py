@@ -54,10 +54,15 @@ def create_tables():
     conn.commit()
     conn.close()
 
-def main():
-    create_tables()
+def store_countries(countries):
+    conn = sqlite3.connect("project.sqlite")
+    cur = conn.cursor()
 
-    countries = get_countries()
+    cur.execute("PRAGMA foreign_keys = ON")
+
+    rows_added = 0
+    countries_added = 0
+
     for country in countries:
 
         name = country["names"]["common"]
@@ -83,7 +88,62 @@ def main():
 
         capital = capitals[0]["name"]
 
-        print(name, code, region, area, capital, latitude, longitude)
+        cur.execute("""
+            SELECT country_id FROM Countries
+            WHERE country_code = ?
+        """, (code,))
+
+        if cur.fetchone() is not None:
+            continue
+
+        cur.execute("""
+            SELECT region_id FROM Regions
+            WHERE region_name = ?
+        """, (region,))
+
+        result = cur.fetchone()
+
+        if result is None:
+            rows_needed = 2
+        else:
+            rows_needed = 1
+
+        if rows_added + rows_needed > 25:
+            break
+
+        if result is None:
+            cur.execute("""
+                INSERT INTO Regions (region_name)
+                VALUES (?)
+            """, (region,))
+
+            region_id = cur.lastrowid
+            rows_added += 1
+
+        else:
+            region_id = result[0]
+
+        cur.execute("""
+            INSERT INTO Countries
+            (country_name, country_code, region_id,
+             area, capital, latitude, longitude)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (name, code, region_id, area,
+              capital, latitude, longitude))
+
+        rows_added += 1
+        countries_added += 1
+
+    conn.commit()
+    conn.close()
+
+    print("Countries added:", countries_added)
+    print("Total rows added:", rows_added)
+
+def main():
+    create_tables()
+    countries = get_countries()
+    store_countries(countries)
 
 if __name__ == "__main__":
     main()
