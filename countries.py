@@ -4,13 +4,14 @@ import os
 
 BASE_URL = "https://api.restcountries.com/countries/v5"
 
-def get_countries():
+def get_countries(offset=0):
     headers = {
         "Authorization": "Bearer " + os.environ["REST_COUNTRIES_API_KEY"]
     }
 
     params = {
-        "limit": 25
+        "limit": 25,
+        "offset": offset
     }
 
     response = requests.get(
@@ -140,10 +141,26 @@ def store_countries(countries):
     print("Countries added:", countries_added)
     print("Total rows added:", rows_added)
 
+    return rows_added
+
 def main():
     create_tables()
-    countries = get_countries()
-    store_countries(countries)
+
+    offset = 0
+
+    while True:
+        countries = get_countries(offset)
+
+        if not countries:
+            print("No more countries available.")
+            break
+
+        rows_added = store_countries(countries)
+
+        if rows_added > 0:
+            break
+
+        offset += 25 
 
 if __name__ == "__main__":
     main()
