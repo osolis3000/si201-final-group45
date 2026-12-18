@@ -5,6 +5,16 @@ import os
 BASE_URL = "https://api.restcountries.com/countries/v5"
 
 def get_countries(offset=0):
+    """
+    Retrieve up to 25 countries from REST Countries API.
+
+    Args:
+        offset (int): num of API records to skip.
+
+    Returns:
+        list: list of country dictionaries.
+    """
+
     headers = {
         "Authorization": "Bearer " + os.environ["REST_COUNTRIES_API_KEY"]
     }
@@ -25,6 +35,15 @@ def get_countries(offset=0):
     return data["data"]["objects"]
 
 def create_tables():
+    """
+    Create the Regions and Countries tables in project.sqlite
+    if they do not already exist.
+
+    The tables are connected through an integer region_id.
+
+    Returns:
+        None
+    """
     conn = sqlite3.connect("project.sqlite")
     cur = conn.cursor()
 
@@ -56,6 +75,17 @@ def create_tables():
     conn.close()
 
 def store_countries(countries):
+    """
+    Extract and store country information in the database.
+    Skip duplicate / incomplete records and limit each 
+    execution to max of 25 new database rows.
+
+    Args:
+        countries (list): list of country dictionaries.
+
+    Returns:
+        int: total number of new rows inserted.
+    """
     conn = sqlite3.connect("project.sqlite")
     cur = conn.cursor()
 
