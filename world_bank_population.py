@@ -13,7 +13,7 @@ import sqlite3
 import requests
 from typing import List, Tuple, Optional
 
-DB_PATH = "project_data.db"
+DB_PATH = "project.sqlite"
 WB_BASE_URL = "https://api.worldbank.org/v2"
 INDICATOR = "SP.POP.TOTL"  # Total Population
 MAX_RECORDS_PER_RUN = 25
@@ -22,17 +22,18 @@ MAX_RECORDS_PER_RUN = 25
 def init_world_bank_table(conn: sqlite3.Connection) -> None:
     """
     Create the world_bank_population table if it does not exist.
-    Uses an integer foreign key (country_id) to link to the shared countries table
+    Uses an integer foreign key (country_id) to link to the shared Countries table
     without duplicating country name or region strings.
     """
     cursor = conn.cursor()
+    cursor.execute("PRAGMA foreign_keys = ON")
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS world_bank_population (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             country_id INTEGER NOT NULL UNIQUE,
             year INTEGER NOT NULL,
             population INTEGER NOT NULL,
-            FOREIGN KEY (country_id) REFERENCES countries(id)
+            FOREIGN KEY (country_id) REFERENCES Countries(country_id)
         )
     """)
     conn.commit()
@@ -42,17 +43,17 @@ def get_countries_missing_population(
     conn: sqlite3.Connection, limit: int = MAX_RECORDS_PER_RUN
 ) -> List[Tuple[int, str]]:
     """
-    Select up to `limit` countries from the shared `countries` table that do not
+    Select up to `limit` countries from the shared `Countries` table that do not
     yet have a record in `world_bank_population`.
-    Returns a list of (country_id, iso_code) tuples.
+    Returns a list of (country_id, country_code) tuples.
     """
     cursor = conn.cursor()
     cursor.execute("""
-        SELECT c.id, c.iso_code
-        FROM countries c
-        LEFT JOIN world_bank_population wb ON c.id = wb.country_id
-        WHERE wb.country_id IS NULL AND c.iso_code IS NOT NULL
-        ORDER BY c.id ASC
+        SELECT c.country_id, c.country_code
+        FROM Countries c
+        LEFT JOIN world_bank_population wb ON c.country_id = wb.country_id
+        WHERE wb.country_id IS NULL AND c.country_code IS NOT NULL
+        ORDER BY c.country_id ASC
         LIMIT ?
     """, (limit,))
     return cursor.fetchall()
