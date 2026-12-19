@@ -1,0 +1,10 @@
+SI 201 FINAL PROJECT - REGIONAL POPULATION AVERAGES
+=======================================================
+
+Region                    Count       Avg Population
+-------------------------------------------------------
+Asia                         21          178,032,510
+Africa                       26           28,051,401
+Americas                     28           17,343,260
+Europe                       23           13,425,284
+Oceania                       6            4,863,027

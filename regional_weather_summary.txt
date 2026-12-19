@@ -1,0 +1,8 @@
+Average Capital-City Temperature by Geographic Region (Nov 2026)
+--------------------------------------------------------------------
+1) Oceania      (n=9 ) - Avg: 25.10 C | Max: 33.30 C | Min:   3.50 C
+2) Africa       (n=30) - Avg: 24.92 C | Max: 41.10 C | Min:   5.30 C
+3) Americas     (n=33) - Avg: 22.89 C | Max: 35.40 C | Min:  -8.70 C
+4) Asia         (n=23) - Avg: 16.89 C | Max: 37.00 C | Min: -18.10 C
+5) Europe       (n=29) - Avg:  7.22 C | Max: 26.10 C | Min: -11.40 C
+6) Antarctic    (n=1 ) - Avg:  5.37 C | Max: 12.20 C | Min:  -0.20 C
