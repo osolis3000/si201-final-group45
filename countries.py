@@ -84,7 +84,7 @@ def store_countries(countries):
         countries (list): list of country dictionaries.
 
     Returns:
-        int: total number of new rows inserted.
+        int: total num of new rows inserted.
     """
     conn = sqlite3.connect("project.sqlite")
     cur = conn.cursor()
@@ -174,6 +174,13 @@ def store_countries(countries):
     return rows_added
 
 def main():
+    """
+    Create database tables, retrieve country data,
+    use paganation to locate new records to store.
+
+    Returns:
+        None
+    """
     create_tables()
 
     offset = 0
